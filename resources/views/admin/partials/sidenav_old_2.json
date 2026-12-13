@@ -1,0 +1,376 @@
+{
+    "dashboard": {
+        "keyword": [
+            "Dashboard",
+            "Home",
+            "Panel",
+            "Admin",
+            "Control center",
+            "Overview",
+            "Main hub",
+            "Management hub",
+            "Administrative hub",
+            "Central hub",
+            "Command center",
+            "Administrator portal",
+            "Centralized interface",
+            "Admin console",
+            "Management dashboard",
+            "Main screen",
+            "Administrative dashboard",
+            "Command dashboard",
+            "Main control panel"
+        ],
+        "title": "Dashboard",
+        "icon": "las la-home",
+        "route_name": "admin.dashboard",
+        "menu_active": "admin.dashboard"
+    },
+    "manage_buildings": {
+        "title": "Manage Buildings",
+        "icon": "las la-building",
+        "menu_active": [
+            "admin.hotel.building.all",
+            "admin.hotel.owner.all",
+            "admin.hotel.agent.all",
+            "admin.hotel.tenant.all",
+            "admin.hotel.room.all",
+            "admin.hotel.partition.all"
+
+        ],
+        "submenu": [
+            {
+                "keyword": [
+                    "Buildings",
+                    "Building"
+                ],
+                "title": "Buildings",
+                "route_name": "admin.hotel.building.all",
+                "menu_active": "admin.hotel.building.all"
+            },
+            {
+                "keyword": [
+                    "Owners",
+                    "Owner List",
+                    "Property Owner"
+                ],
+                "title": "Owners",
+                "route_name": "admin.hotel.owner.all",
+                "menu_active": "admin.hotel.owner.all"
+            },
+            {
+                "keyword": [
+                    "Agent",
+                    "Broker",
+                    "Agency"
+                ],
+                "title": "Agents",
+                "header": "Property Management",
+                "icon": "las la-user-tie",
+                "route_name": "admin.hotel.agent.all",
+                "menu_active": "admin.hotel.agent.all"
+            },
+            {
+                "keyword": [
+                    "Tenant",
+                    "Rent",
+                    "Renter"
+                ],
+                "title": "Tenants",
+                "header": "Property Management",
+                "icon": "las la-user-friends",
+                "route_name": "admin.hotel.tenant.all",
+                "menu_active": "admin.hotel.tenant.all"
+            },
+            {
+                "keyword": [
+                    "Flat"
+                ],
+                "title": "Flat/Unit",
+                "route_name": "admin.hotel.room.all",
+                "menu_active": "admin.hotel.room.all"
+            },
+            {
+                "keyword": [
+                    "Partition",
+                    "Sub Unit",
+                    "Bed"
+                ],
+                "title": "Partitions",
+                "icon": "las la-th-large",
+                "route_name": "admin.hotel.partition.all",
+                "menu_active": "admin.hotel.partition.all"
+           }
+                    
+            
+        ]
+    },
+   "manage_bookings": {
+    "title": "Manage Bookings",
+    "icon": "las la-list",
+    "menu_active": "admin.booking.*",
+    "submenu": [
+        {
+            "keyword": ["Book Room"],
+            "title": "Book Room",
+            "icon": "la la-hand-o-right",
+            "route_name": "admin.booking.room",
+            "menu_active": "admin.booking.room"
+        },
+        {
+    "keyword": ["Room Calendar"],
+    "title": "Room Calendar",
+    "icon": "la la-hand-o-right",
+    "route_name": "admin.booking.room_calender",
+    "menu_active": "admin.booking.room_calender"
+},
+        {
+            "keyword": ["Reports", "Booking Reports", "All Reports"],
+            "title": "Booking Reports",
+            "icon": "la la-file-invoice",
+            "route_name": "admin.booking.reports",
+            "menu_active": "admin.booking.reports"
+        }
+      ]
+    },
+"employees": {
+    "title": "Employees",
+    "icon": "las la-users",
+    "menu_active": "admin.employee*",
+    "submenu": [
+        {
+            "keyword": ["Department"],
+            "title": "Departments",
+            "route_name": "admin.employee.department.index",
+            "menu_active": "admin.employee.department.index"
+        },
+        {
+            "keyword": ["Employee", "Staff"],
+            "title": "All Employees",
+            "route_name": "admin.employee.index",
+            "menu_active": "admin.employee.index"
+        }
+        
+    ]
+},
+"expenses": {
+    "title": "Expenses",
+    "icon": "las la-wallet",
+    "menu_active": "admin.expense.*",
+    "submenu": [
+        {
+            "keyword": ["Expense", "Category"],
+            "title": "Expense Category",
+            "route_name": "admin.expense.category.index",
+            "menu_active": "admin.expense.category.index"
+        },
+        {
+            "keyword": ["Expense"],
+            "title": "Expenses",
+            "route_name": "admin.expense.index",
+            "menu_active": "admin.expense.index"
+        },
+        {
+            "keyword": ["Manage Templates"],
+            "title": "Manage Templates",
+            "route_name": "admin.expense.templates",
+            "menu_active": "admin.expense.templates"
+        },
+        {
+            "keyword": ["Manage Items"],
+            "title": "Manage Items",
+            "route_name": "admin.expense.items",
+            "menu_active": "admin.expense.items"
+        },
+        {
+            "keyword": ["Every Monthly Expense"],
+            "title": "Every Monthly Expense",
+            "route_name": "admin.expense.monthly.report",
+            "menu_active": "admin.expense.monthly.report"
+        },
+        {
+            "keyword": ["Flat/Unit Cost"],
+            "title": "Flat/Unit Cost",
+            "route_name": "admin.flat.monthly.cost",
+            "menu_active": "admin.flat.monthly.cost"
+        },
+         {
+            "keyword": ["Flat Profit/Loss"],
+            "title": "Flat Profit/Loss",
+            "route_name": "admin.flat.monthly.profit_loss",
+            "menu_active": "admin.flat.monthly.profit_loss"
+        }
+    ]
+},
+   "manage_maintenance": {
+    "title": "Maintenance",
+    "icon": "las la-tools",
+    "menu_active": [
+        "admin.hotel.maintenance.charge.all",
+        "admin.hotel.maintenance.category.all",
+        "admin.hotel.maintenance.request.all"
+    ],
+    "submenu": [
+        {
+            "title": "Charges",
+            "route_name": "admin.hotel.maintenance.charge.all",
+            "menu_active": "admin.hotel.maintenance.charge.all"
+        },
+        {
+            "title": "Categories",
+            "route_name": "admin.hotel.maintenance.category.all",
+            "menu_active": "admin.hotel.maintenance.category.all"
+        },
+        {
+            "title": "Requests",
+            "route_name": "admin.hotel.maintenance.request.all",
+            "menu_active": "admin.hotel.maintenance.request.all"
+        }
+    ]
+},
+"accounts": {
+    "title": "Manage Accounts",
+    "icon": "las la-university",
+    "menu_active": [
+        "admin.accounts*",
+        "admin.bank.*",
+        "admin.cheque.*"
+    ],
+    "submenu": [
+        {
+            "keyword": ["Bank", "Bank List"],
+            "title": "Banks",
+            "route_name": "admin.bank.index",
+            "menu_active": "admin.bank.*"
+        },
+        {
+            "keyword": ["Cheque", "Cheque List", "Bank Cheque"],
+            "title": "Cheques",
+            "route_name": "admin.cheque.index",
+            "menu_active": "admin.cheque.*"
+        },
+        {
+            "keyword": ["Tenant Payment", "Rent"],
+            "title": "Tenant Payments",
+            "route_name": "admin.accounts.tenant.payments",
+            "menu_active": "admin.accounts.tenant.payments"
+        },
+        {
+            "keyword": ["Owner Payment", "Building Fees"],
+            "title": "Owner Payments",
+            "route_name": "admin.accounts.owner.payments",
+            "menu_active": "admin.accounts.owner.payments"
+        },
+        {
+            "keyword": ["Tenant Ledger", "Statement"],
+            "title": "Tenant Ledger",
+            "route_name": "admin.accounts.tenant.ledger",
+            "menu_active": "admin.accounts.tenant.ledger"
+        },
+        {
+            "keyword": ["Owner Ledger", "Balance"],
+            "title": "Owner Ledger",
+            "route_name": "admin.accounts.owner.ledger",
+            "menu_active": "admin.accounts.owner.ledger"
+        }
+    ]
+},
+  "accounts_reports": {
+    "title": "Reports",
+    "icon": "las la-chart-line",
+    "menu_active": "admin.report*",
+    "submenu": [
+      
+      {
+        "title": "Profit & Loss",
+        "route_name": "admin.report.profit_loss",
+        "menu_active": "admin.report.profit_loss"
+      },
+      {
+        "title": "Cash/Bank Report",
+        "route_name": "admin.report.cash_bank",
+        "menu_active": "admin.report.cash_bank"
+      },
+
+      {
+        "title": "Booking Profit Report",
+        "route_name": "admin.report.booking.profit",
+        "menu_active": "admin.report.booking.profit"
+      }
+    ]
+  },
+
+    "manage_staff": {
+        "title": "Manage Staff",
+        "header": "Actors",
+        "icon": "las la-users",
+        "menu_active": [
+            "admin.staff*",
+            "admin.roles.*"
+        ],
+        "submenu": [
+            {
+                "keyword": [
+                    "All Staff"
+                ],
+                "title": "All Staff",
+                "route_name": "admin.staff.index",
+                "menu_active": "admin.staff.index"
+            },
+            {
+                "keyword": [
+                    "Roles"
+                ],
+                "title": "Roles",
+                "route_name": "admin.roles.index",
+                "menu_active": "admin.roles.index"
+            }
+        ]
+    },
+    "system_setting": {
+        "keyword": [
+            "System Setting",
+            "setting",
+            "System configuration",
+            "System preferences",
+            "Configuration management",
+            "System setup"
+        ],
+        "title": "System Setting",
+        "header": "System Settings",
+        "icon": "las la-life-ring",
+        "route_name": "admin.setting.system",
+        "menu_active": [
+            "admin.setting.system",
+            "admin.setting.general",
+            "admin.setting.socialite.credentials",
+            "admin.cron*",
+            "admin.setting.system.configuration",
+            "admin.setting.logo.icon",
+            "admin.extensions.index",
+            "admin.language.manage",
+            "admin.language.key",
+            "admin.seo",
+            "admin.frontend.templates",
+            "admin.frontend.manage.*",
+            "admin.maintenance.mode",
+            "admin.setting.cookie",
+            "admin.setting.custom.css",
+            "admin.setting.sitemap",
+            "admin.setting.robot",
+            "admin.setting.notification.global.email",
+            "admin.setting.notification.global.sms",
+            "admin.setting.notification.global.push",
+            "admin.setting.notification.email",
+            "admin.setting.notification.sms",
+            "admin.setting.notification.push",
+            "admin.setting.notification.templates",
+            "admin.setting.notification.template.edit",
+            "admin.frontend.index",
+            "admin.frontend.sections*",
+            "admin.gateway*",
+            "admin.withdraw.method*",
+            "admin.setting.app.purchase"
+        ]
+    }
+}

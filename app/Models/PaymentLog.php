@@ -1,0 +1,25 @@
+<?php
+
+namespace App\Models;
+
+use Illuminate\Database\Eloquent\Model;
+
+class PaymentLog extends Model
+{
+
+    protected $guarded = ['id'];
+
+    public function booking()
+    {
+        return $this->belongsTo(Booking::class);
+    }
+    public function unit_booking()
+    {
+        return $this->belongsTo(UnitBooking::class);
+    }
+
+    public function admin()
+    {
+        return $this->belongsTo(Admin::class);
+    }
+}

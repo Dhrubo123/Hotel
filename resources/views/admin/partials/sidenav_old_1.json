@@ -1,0 +1,464 @@
+{
+    "dashboard": {
+        "keyword": [
+            "Dashboard",
+            "Home",
+            "Panel",
+            "Admin",
+            "Control center",
+            "Overview",
+            "Main hub",
+            "Management hub",
+            "Administrative hub",
+            "Central hub",
+            "Command center",
+            "Administrator portal",
+            "Centralized interface",
+            "Admin console",
+            "Management dashboard",
+            "Main screen",
+            "Administrative dashboard",
+            "Command dashboard",
+            "Main control panel"
+        ],
+        "title": "Dashboard",
+        "icon": "las la-home",
+        "route_name": "admin.dashboard",
+        "menu_active": "admin.dashboard"
+    },
+    "manage_buildings": {
+        "title": "Manage Buildings",
+        "icon": "las la-building",
+        "menu_active": "admin.building*",
+        "submenu": [
+            {
+                "keyword": [
+                    "Buildings",
+                    "Building"
+                ],
+                "title": "Buildings",
+                "route_name": "admin.hotel.building.all",
+                "menu_active": "admin.hotel.building.all"
+            },
+            {
+                "keyword": [
+                    "Floors",
+                    "Floor"
+                ],
+                "title": "Floors",
+                "route_name": "admin.hotel.floor.all",
+                "menu_active": "admin.hotel.floor.all"
+            },
+            {
+                "keyword": [
+                    "Amenities",
+                    "Amenity"
+                ],
+                "title": "Amenities",
+                "route_name": "admin.hotel.amenity.all",
+                "menu_active": "admin.hotel.amenity.all"
+            },
+             {
+                "keyword": [
+                    "Facilities"
+                ],
+                "title": "Facilities",
+                "route_name": "admin.hotel.facility.all",
+                "menu_active": "admin.hotel.facility.all"
+            },
+             {
+                "keyword": [
+                    "Bed Types"
+                ],
+                "title": "Bed Types",
+                "route_name": "admin.hotel.bed.all",
+                "menu_active": "admin.hotel.bed.all"
+            },
+            {
+                "keyword": [
+                    "Room Types"
+                ],
+                "title": "Room Types",
+                "route_name": "admin.hotel.room.type.all",
+                "menu_active": [
+                    "admin.hotel.room.type.all",
+                    "admin.hotel.room.type.create",
+                    "admin.hotel.room.type.edit"
+                ]
+            },
+            {
+                "keyword": [
+                    "Room"
+                ],
+                "title": "Room",
+                "route_name": "admin.hotel.room.all",
+                "menu_active": "admin.hotel.room.all"
+            }
+        ]
+    },
+    "manage_hotel": {
+        "title": "Manage Ownership",
+        "icon": "las la-building",
+        "menu_active": "admin.building*",
+        "submenu": [
+            {
+                "keyword": [
+                    "Owners",
+                    "Owner List",
+                    "Property Owner"
+                ],
+                "title": "Owners",
+                "route_name": "admin.hotel.owner.all",
+                "menu_active": "admin.hotel.owner.all"
+            },
+            {
+                "keyword": [
+                    "Ownership",
+                    "Unit Ownership"
+                ],
+                "title": "Unit Ownership",
+                "route_name": "admin.hotel.unitOwnership.all",
+                "menu_active": "admin.hotel.unitOwnership.all"
+            },
+            {
+                "keyword": [
+                    "Tenant",
+                    "Rent",
+                    "Renter"
+                ],
+                "title": "Tenants",
+                "header": "Property Management",
+                "icon": "las la-user-friends",
+                "route_name": "admin.hotel.tenant.all",
+                "menu_active": "admin.hotel.tenant.all"
+            },
+            {
+                "keyword": [
+                    "Lease",
+                    "Rental Agreement",
+                    "Rent Contract"
+                ],
+                "title": "Leases",
+                "header": "Property Management",
+                "icon": "las la-file-contract",
+                "route_name": "admin.hotel.lease.all",
+                "menu_active": "admin.hotel.lease.all"
+            },
+            {
+                "keyword": [
+                    "Rent",
+                    "Payment",
+                    "Rent Payment",
+                    "Tenant Payment"
+                ],
+                "title": "Rent Payments",
+                "header": "Property Management",
+                "icon": "las la-money-bill-wave",
+                "route_name": "admin.hotel.rent.all",
+                "menu_active": "admin.hotel.rent.all"
+            },
+            {
+                "keyword": [
+                    "Maintenance",
+                    "Charges",
+                    "Service Fee"
+                ],
+                "title": "Maintenance Charges",
+                "header": "Property Management",
+                "icon": "las la-tools",
+                "route_name": "admin.hotel.maintenance.charge.all",
+                "menu_active": "admin.hotel.maintenance.charge.all"
+            },
+            {
+                "keyword": [
+                    "Maintenance",
+                    "Request",
+                    "Complaint",
+                    "Repair"
+                ],
+                "title": "Maintenance Requests",
+                "header": "Property Management",
+                "icon": "las la-wrench",
+                "route_name": "admin.hotel.maintenance.request.all",
+                "menu_active": "admin.hotel.maintenance.request.all"
+            }
+        ]
+    },
+    "book_room": {
+        "keyword": [
+            "Book Room"
+        ],
+        "title": "Book Room",
+        "icon": "la la-hand-o-right",
+        "route_name": "admin.booking.room",
+        "menu_active": "admin.booking.room"
+    },
+    "manage_bookings": {
+        "title": "Manage Bookings",
+        "icon": "las la-list",
+        "counters": [
+            "delayedCheckoutCount",
+            "refundableBookingCount"
+        ],
+        "menu_active": "admin.booking.*",
+        "submenu": [
+            {
+                "keyword": [
+                    "Todays Booked",
+                    "Today",
+                    "Booked"
+                ],
+                "title": "Todays Booked",
+                "route_name": "admin.booking.todays.booked",
+                "menu_active": "admin.booking.todays.booked"
+            },
+            {
+                "keyword": [
+                    "Todays Checkin",
+                    "Todays Checkin",
+                    "Checkin"
+                ],
+                "title": "Todays Check-In",
+                "route_name": "admin.booking.todays.checkin",
+                "menu_active": "admin.booking.todays.checkin"
+            },
+            {
+                "keyword": [
+                    "Todays checkout",
+                    "checkout"
+                ],
+                "title": "Todays Checkout",
+                "route_name": "admin.booking.todays.checkout",
+                "menu_active": "admin.booking.todays.checkout"
+            },
+            {
+                "keyword": [
+                    "Active Bookings"
+                ],
+                "title": "Active Bookings",
+                "route_name": "admin.booking.active",
+                "menu_active": "admin.booking.active"
+            },
+            {
+                "keyword": [
+                    "Checked Out Bookings"
+                ],
+                "title": "Checked Out Bookings",
+                "route_name": "admin.booking.checked.out.list",
+                "menu_active": "admin.booking.checked.out.list"
+            },
+            {
+                "keyword": [
+                    "Canceled Bookings"
+                ],
+                "title": "Canceled Bookings",
+                "route_name": "admin.booking.canceled.list",
+                "menu_active": "admin.booking.canceled.list"
+            },
+            {
+                "keyword": [
+                    "Refundable Bookings"
+                ],
+                "title": "Refundable Bookings",
+                "route_name": "admin.booking.refundable",
+                "menu_active": "admin.booking.refundable",
+                "counter": "refundableBookingCount"
+            },
+            {
+                "keyword": [
+                    "Delayed Checkout"
+                ],
+                "title": "Delayed Checkout",
+                "route_name": "admin.booking.checkout.delayed",
+                "menu_active": "admin.booking.checkout.delayed",
+                "counter": "delayedCheckoutCount"
+            },
+            {
+                "keyword": [
+                    "All Bookings"
+                ],
+                "title": "All Bookings",
+                "route_name": "admin.booking.all",
+                "menu_active": "admin.booking.all"
+            }
+        ]
+    },
+    "accounts": {
+    "title": "Accounts",
+    "icon": "las la-university",
+    "menu_active": "admin.accounts*",
+    "submenu": [
+        {
+            "keyword": ["Bank", "Bank List", "Account Bank"],
+            "title": "Banks",
+            "header": "Accounts",
+            "icon": "las la-university",
+            "route_name": "admin.bank.index",
+            "menu_active": "admin.bank.*"
+        }
+    ]
+  },
+    "manage_staff": {
+        "title": "Manage Staff",
+        "header": "Actors",
+        "icon": "las la-users",
+        "menu_active": [
+            "admin.staff*",
+            "admin.roles.*"
+        ],
+        "submenu": [
+            {
+                "keyword": [
+                    "All Staff"
+                ],
+                "title": "All Staff",
+                "route_name": "admin.staff.index",
+                "menu_active": "admin.staff.index"
+            },
+            {
+                "keyword": [
+                    "Roles"
+                ],
+                "title": "Roles",
+                "route_name": "admin.roles.index",
+                "menu_active": "admin.roles.index"
+            }
+        ]
+    },
+    "manage_users": {
+        "title": "Manage Guests",
+        "icon": "las la-users",
+        "counters": [
+            "bannedUsersCount",
+            "emailUnverifiedUsersCount",
+            "mobileUnverifiedUsersCount"
+        ],
+        "menu_active": "admin.users*",
+        "submenu": [
+            {
+                "keyword": [
+                    "active guests",
+                    "Manage Guests",
+                    "Guest management",
+                    "Guest control",
+                    "Guest status",
+                    "Guest activity",
+                    "Guest analytics"
+                ],
+                "title": "Active Guests",
+                "route_name": "admin.users.active",
+                "menu_active": "admin.users.active"
+            },
+            {
+                "keyword": [
+                    "banned guests",
+                    "Manage Guests",
+                    "Guest management",
+                    "Account bans",
+                    "Guest activity"
+                ],
+                "title": "Banned Guests",
+                "route_name": "admin.users.banned",
+                "menu_active": "admin.users.banned",
+                "counter": "bannedUsersCount"
+            },
+            {
+                "keyword": [
+                    "email unverified guests",
+                    "Manage guests",
+                    "Guest verification",
+                    "Guest authentication",
+                    "Guest management"
+                ],
+                "title": "Email Unverified",
+                "route_name": "admin.users.email.unverified",
+                "menu_active": "admin.users.email.unverified",
+                "counter": "emailUnverifiedUsersCount"
+            },
+            {
+                "keyword": [
+                    "mobile unverified guests",
+                    "Manage Guests",
+                    "Guest verification",
+                    "Guest authentication",
+                    "Guest management"
+                ],
+                "title": "Mobile Unverified",
+                "route_name": "admin.users.mobile.unverified",
+                "menu_active": "admin.users.mobile.unverified",
+                "counter": "mobileUnverifiedUsersCount"
+            },
+            {
+                "keyword": [
+                    "all guests",
+                    "Manage Guests",
+                    "Guest management",
+                    "Guest control",
+                    "Guest activity",
+                    "Guest analytics"
+                ],
+                "title": "All Guests",
+                "route_name": "admin.users.all",
+                "menu_active": "admin.users.all"
+            },
+            {
+                "keyword": [
+                    "send notification guests",
+                    "Manage Guests",
+                    "Guest notifications",
+                    "Guest management",
+                    "Guest activity"
+                ],
+                "title": "Send Notification",
+                "route_name": "admin.users.notification.all",
+                "menu_active": "admin.users.notification.all"
+            }
+        ]
+    },
+    "system_setting": {
+        "keyword": [
+            "System Setting",
+            "setting",
+            "System configuration",
+            "System preferences",
+            "Configuration management",
+            "System setup"
+        ],
+        "title": "System Setting",
+        "header": "System Settings",
+        "icon": "las la-life-ring",
+        "route_name": "admin.setting.system",
+        "menu_active": [
+            "admin.setting.system",
+            "admin.setting.general",
+            "admin.setting.socialite.credentials",
+            "admin.cron*",
+            "admin.setting.system.configuration",
+            "admin.setting.logo.icon",
+            "admin.extensions.index",
+            "admin.language.manage",
+            "admin.language.key",
+            "admin.seo",
+            "admin.frontend.templates",
+            "admin.frontend.manage.*",
+            "admin.maintenance.mode",
+            "admin.setting.cookie",
+            "admin.setting.custom.css",
+            "admin.setting.sitemap",
+            "admin.setting.robot",
+            "admin.setting.notification.global.email",
+            "admin.setting.notification.global.sms",
+            "admin.setting.notification.global.push",
+            "admin.setting.notification.email",
+            "admin.setting.notification.sms",
+            "admin.setting.notification.push",
+            "admin.setting.notification.templates",
+            "admin.setting.notification.template.edit",
+            "admin.frontend.index",
+            "admin.frontend.sections*",
+            "admin.gateway*",
+            "admin.withdraw.method*",
+            "admin.setting.app.purchase"
+        ]
+    }
+}
