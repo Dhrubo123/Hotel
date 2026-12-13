@@ -36,8 +36,8 @@
             </div>
 
             <div class="col-md-6 form-group">
-                <label>Emirates ID</label>
-                <input type="text" name="emirates_id" class="form-control" required>
+                <label for="tenant-identification">@lang('Emirates ID / Trade License')</label>
+                <input type="text" id="tenant-identification" name="emirates_id" class="form-control" maxlength="255" required>
             </div>
 
             <div class="col-md-6 form-group">
@@ -50,8 +50,8 @@
             </div>
 
             <div class="col-md-6 form-group">
-                <label>Emirates ID Image</label>
-                <input type="file" name="emirates_image" class="form-control" accept=".jpg,.jpeg,.png">
+                <label for="tenant-identification-image">@lang('Emirates ID / Trade License Image')</label>
+                <input type="file" id="tenant-identification-image" name="emirates_image" class="form-control" accept=".jpg,.jpeg,.png">
             </div>
 
             <div class="col-md-6 form-group">

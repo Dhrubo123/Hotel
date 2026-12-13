@@ -78,7 +78,7 @@
                     </div>
 
                     <div class="col-sm-4 mb-4">
-                        <label class="text-muted small uppercase fw-bold">@lang('Emirates ID / Passport')</label>
+                        <label class="text-muted small uppercase fw-bold">@lang('Emirates ID / Trade License')</label>
                         <div class="d-flex align-items-center">
                             <i class="las la-passport text--primary me-2"></i>
                             <span class="fw-bold text--secondary">{{ $user->emirates_id ?? 'N/A' }}</span>

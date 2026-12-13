@@ -47,7 +47,7 @@
                                                     <img src="{{ asset('uploads/tenants/' . $item->photo) }}" width="35" class="zoom-img me-1" title="Photo">
                                                 @endif
                                                 @if($item->emirates_image)
-                                                    <img src="{{ asset('uploads/tenants/' . $item->emirates_image) }}" width="35" class="zoom-img me-1" title="Emirates ID">
+                                                    <img src="{{ asset('uploads/tenants/' . $item->emirates_image) }}" width="35" class="zoom-img me-1" title="@lang('Emirates ID / Trade License')">
                                                 @endif
                                                 @if($item->passport_image)
                                                     <img src="{{ asset('uploads/tenants/' . $item->passport_image) }}" width="35" class="zoom-img" title="Passport">

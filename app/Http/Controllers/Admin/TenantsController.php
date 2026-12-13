@@ -22,7 +22,7 @@ class TenantsController extends Controller
             'tenant_name'     => 'required|string|max:255',
             'phone'           => 'required|string|max:20',
             'email'           => 'nullable|email',
-            'emirates_id'     => 'required|string',
+            'emirates_id'     => 'required|string|max:255',
             'passport_number' => 'nullable|string',
             'nationality'     => 'nullable|string',
             'permanent_address' => 'required|string',
@@ -30,6 +30,9 @@ class TenantsController extends Controller
             'emirates_image'  => 'nullable|image|mimes:jpg,jpeg,png,webp|max:2048',
             'passport_image'  => 'nullable|image|mimes:jpg,jpeg,png,webp|max:2048',
             'status'          => 'required|in:0,1',
+        ], [], [
+            'emirates_id' => __('Emirates ID / Trade License'),
+            'emirates_image' => __('Emirates ID / Trade License Image'),
         ]);
 
         $tenant = $id ? Tenant::findOrFail($id) : new Tenant();
