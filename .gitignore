@@ -12,3 +12,10 @@ npm-debug.log
 yarn-error.log
 /hotel.sql
 /database/hotelia.sql
+/public/installer/database.sql
+/public/assets/admin/push_config.json
+/public/uploads/
+/storage/fonts/
+/bash.exe.stackdump
+/env.example
+.DS_Store
