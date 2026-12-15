@@ -23,8 +23,14 @@ class ChequeController extends Controller
     public function index()
     {
         $banks = Bank::latest()->paginate(getPaginate());
-        $tenants = Tenant::latest()->paginate(getPaginate());
-        $owners = Owner::latest()->paginate(getPaginate());
+        $tenants = Tenant::with([
+            'bookings:id,tenant_id,room_id',
+            'bookings.room:id,building_id,flat_name,room_number',
+            'bookings.room.building:id,name',
+        ])->latest()->get();
+        $owners = Owner::with(['rooms:id,owner_id,building_id', 'rooms.building:id,name'])
+            ->latest()
+            ->get();
         $cheques = Cheque::with('bank')
             ->latest()
             ->paginate(20);

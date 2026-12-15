@@ -64,6 +64,7 @@ class RoomController extends Controller
             'date'          => 'required|string',
             'owner_id'      => 'required|exists:owners,id',
             'flat_name'     => 'required|string|max:50',
+            'dewa_premises_number' => 'nullable|string|max:100',
             'checkin_date'  => 'required|date',
             'checkout_date' => 'required|date|after:checkin_date',
         ]);
@@ -103,6 +104,9 @@ class RoomController extends Controller
             $room->building_id  = $request->building_id;
             $room->agent_id     = $request->agent_id;
             $room->flat_name    = $request->flat_name;
+            if ($request->has('dewa_premises_number')) {
+                $room->dewa_premises_number = $request->input('dewa_premises_number');
+            }
             $room->total_area   = $request->total_area;
             $room->rent_rate    = $request->rent_rate;
             $room->commission = $request->commission;

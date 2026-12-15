@@ -92,6 +92,20 @@
                         <label>Emirates ID</label>
                         <input type="text" name="emirates_id" class="form-control">
                     </div>
+                    <div class="row">
+                        <div class="col-md-6 form-group">
+                            <label for="employee-nationality">@lang('Nationality')</label>
+                            <input type="text" id="employee-nationality" name="nationality" class="form-control" maxlength="100" data-preserve-text>
+                        </div>
+                        <div class="col-md-6 form-group">
+                            <label for="employee-passport-number">@lang('Passport Number')</label>
+                            <input type="text" id="employee-passport-number" name="passport_number" class="form-control" maxlength="100" data-preserve-text>
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <label for="employee-id-no">@lang('Employee ID No')</label>
+                        <input type="text" id="employee-id-no" name="employee_id_no" class="form-control" maxlength="100" data-preserve-text>
+                    </div>
                     <div class="form-group">
                             <label>Joing Date</label>
                             <input type="date" name="date" class="form-control" value="{{ date('Y-m-d') }}" required>

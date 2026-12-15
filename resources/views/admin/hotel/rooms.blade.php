@@ -159,6 +159,10 @@
                                     <label>Flat Name<span class="text-danger">*</span></label>
                                     <input type="text" name="flat_name" required class="form-control" placeholder="1A / GF">
                                 </div>
+                                <div class="col-12 form-group mt-2">
+                                    <label for="add-dewa-premises-number">@lang('DEWA Premises Number')</label>
+                                    <input type="text" id="add-dewa-premises-number" name="dewa_premises_number" class="form-control" maxlength="100">
+                                </div>
                                 <div class="row mt-2">
                                         <div class="col-md-12">
                                             <div class="form-check form-switch">
@@ -365,6 +369,10 @@
                                  <div class="col-md-6">
                                     <label>Flat Name<span class="text-danger">*</span></label>
                                     <input type="text" name="flat_name" required class="form-control" placeholder="1A / GF">
+                                </div>
+                                <div class="col-12 form-group mt-2">
+                                    <label for="edit-dewa-premises-number">@lang('DEWA Premises Number')</label>
+                                    <input type="text" id="edit-dewa-premises-number" name="dewa_premises_number" class="form-control" maxlength="100">
                                 </div>
                                     <div class="row mt-2">
                                         <div class="col-md-12">
@@ -671,6 +679,7 @@ $('.editBtn').on('click', function () {
 
     // NEW FIELD
     modal.find('[name=flat_name]').val(resource.flat_name);
+    modal.find('[name=dewa_premises_number]').val(resource.dewa_premises_number ?? '');
 //     if (resource.document) {
 //     let fileUrl = `{{ asset('uploads/rooms') }}/${resource.document}`;
 

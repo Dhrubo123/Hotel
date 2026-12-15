@@ -37,7 +37,7 @@
 
                     @if (@$data->submenu)
 
-                        @can(array_column($data->submenu, 'route_name'))
+                        @can(array_map(fn ($item) => $item->permission ?? $item->route_name, $data->submenu))
 
                             <li class="sidebar-menu-item sidebar-dropdown {{ menuActive(@$data->menu_active, 2) }}">
 
@@ -70,7 +70,7 @@
                                                 }
                                             @endphp
 
-                                            @can($menu->route_name)
+                                            @can($menu->permission ?? $menu->route_name)
 
                                                 <li class="sidebar-menu-item {{ menuActive(@$menu->menu_active) }}">
 

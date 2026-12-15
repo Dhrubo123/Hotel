@@ -112,6 +112,14 @@
     "menu_active": "admin.booking.room_calender"
 },
         {
+            "keyword": ["Tenancy Contract"],
+            "title": "Tenancy Contract",
+            "icon": "la la-file-contract",
+            "route_name": "admin.booking.tenancy.index",
+            "permission": "admin.booking.room",
+            "menu_active": "admin.booking.tenancy.*"
+        },
+        {
             "keyword": ["Reports", "Booking Reports", "All Reports"],
             "title": "Booking Reports",
             "icon": "la la-file-invoice",

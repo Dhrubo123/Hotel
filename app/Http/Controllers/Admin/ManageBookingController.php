@@ -301,7 +301,7 @@ class ManageBookingController extends Controller
         }
 
         $pdf = PDF::loadView($view, $data)
-            ->setPaper('a4', 'portrait')
+            ->setPaper('a5', 'landscape')
             ->setOption(['tempDir' => public_path(), 'chroot' => public_path(), 'isRemoteEnabled' => true]);
 
         return $pdf->stream(($extensionId ? 'Extension_' : 'Booking_') . $booking->booking_number . '.pdf');

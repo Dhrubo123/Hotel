@@ -193,8 +193,11 @@
                                        <select name="owner_id" class="form-control ownerSelect">
                                             <option value="">Select Landlord</option>
                                             @foreach($owners as $owner)
+                                                @php
+                                                    $buildingNames = $owner->rooms->pluck('building.name')->filter()->unique()->sort()->implode(', ');
+                                                @endphp
                                                 <option value="{{ $owner->id }}">
-                                                    {{ $owner->owner_name }}
+                                                    {{ $owner->owner_name }}{{ $buildingNames !== '' ? " ($buildingNames)" : '' }}
                                                 </option>
                                             @endforeach
                                         </select>
@@ -205,8 +208,13 @@
                                         <select name="tenant_id" class="form-control tenantSelect">
                                             <option value="">Select Tenant</option>
                                             @foreach($tenants as $tenant)
+                                                @php
+                                                    $properties = $tenant->bookings->pluck('room')->filter()
+                                                        ->map(fn ($room) => collect([$room->building?->name, $room->flat_name ?: $room->room_number])->filter()->implode(' - '))
+                                                        ->filter()->unique()->sort()->implode(', ');
+                                                @endphp
                                                 <option value="{{ $tenant->id }}">
-                                                    {{ $tenant->tenant_name }}
+                                                    {{ $tenant->tenant_name }}{{ $properties !== '' ? " ($properties)" : '' }}
                                                 </option>
                                             @endforeach
                                         </select>

@@ -478,6 +478,18 @@ Route::middleware('admin', 'adminPermission')->group(function () {
     });
 
     Route::name('booking.')->prefix('booking')->group(function () {
+        Route::controller(\App\Http\Controllers\Admin\TenancyContractController::class)
+            ->prefix('tenancy-contracts')->name('tenancy.')->group(function () {
+                Route::get('/', 'index')->name('index');
+                Route::get('/{booking}', 'show')->name('show');
+                Route::post('/{booking}/draft', 'saveDraft')->name('draft');
+                Route::post('/{booking}/issue', 'issue')->name('issue');
+                Route::get('/{booking}/pdf', 'pdf')->name('pdf');
+                Route::get('/{booking}/print', 'printCopy')->name('print');
+                Route::post('/{booking}/signed', 'uploadSigned')->name('signed.upload');
+                Route::get('/{booking}/signed', 'downloadSigned')->name('signed.download');
+            });
+
         Route::controller('BookingController')->group(function () {
             Route::get('reports', 'bookingReports')->name('reports');
             Route::get('all-bookings', 'allBookingList')->name('all');

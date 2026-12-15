@@ -132,7 +132,7 @@
                                                 data-due="{{ $contract->due_amount }}"
                                                 data-number="{{ $contract->contract_number }}"
                                                 data-paid="{{ $contract->paid_amount }}">
-                                                <i class="las la-money-bill-wave"></i> @lang('Receive')
+                                                <i class="las la-money-bill-wave"></i> @lang('Payment')
                                             </button>
                                         @endif
                                         <a href="{{ route('admin.accounts.owner.payment.history', $contract->id) }}"
@@ -169,7 +169,7 @@
     <div class="modal-dialog" role="document">
         <div class="modal-content">
             <div class="modal-header">
-                <h5 class="modal-title">@lang('Receive Payment for') <span class="booking-no"></span></h5>
+                <h5 class="modal-title">@lang('Owner Payment for Contract') <span class="booking-no"></span></h5>
                 <button type="button" class="close" data-bs-dismiss="modal"><i class="las la-times"></i></button>
             </div>
             <form action="{{ route('admin.accounts.owner.payment.store') }}" method="POST">
@@ -177,7 +177,7 @@
                 <input type="hidden" name="booking_id">
                 <div class="modal-body">
                     <div class="form-group">
-                        <label>@lang('Amount to Receive')</label>
+                        <label>@lang('Amount to Pay')</label>
                         <div class="input-group">
                             <input type="number" step="any" name="amount" class="form-control" required>
                             <span class="input-group-text">{{ gs('cur_text') }}</span>

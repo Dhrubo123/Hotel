@@ -148,7 +148,7 @@
                                 <tr>
 
                                     <td>
-                                        {{ showDateTime($entry->created_at,'d M, Y') }}
+                                        {{ showDateTime($entry->transaction_date ?? $entry->created_at, 'd M, Y') }}
                                     </td>
 
                                     <td>

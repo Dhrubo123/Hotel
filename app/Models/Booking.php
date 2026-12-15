@@ -45,6 +45,10 @@ class Booking extends Model
         return $this->belongsTo(\App\Models\Tenant::class, 'tenant_id');
     }
 
+    public function tenancyContract()
+    {
+        return $this->hasOne(TenancyContract::class);
+    }
 
     public function bookingRequest()
     {

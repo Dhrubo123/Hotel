@@ -8,6 +8,7 @@ use App\Models\Employee;
 use App\Models\Salary;
 use Carbon\Carbon;
 use Illuminate\Http\Request;
+use Illuminate\Support\Arr;
 
 class EmployeeController extends Controller
 {
@@ -25,11 +26,14 @@ class EmployeeController extends Controller
 
     public function save(Request $request, $id = 0)
     {
-        $request->validate([
+        $validated = $request->validate([
             'department_id' => 'required|integer',
             'name'          => 'required|string|max:255',
             'mobile'        => 'required|string|max:40',
             'salary'        => 'required|numeric|min:0',
+            'nationality'   => 'nullable|string|max:100',
+            'passport_number' => 'nullable|string|max:100',
+            'employee_id_no' => 'nullable|string|max:100',
             'image'         => 'nullable|image|mimes:jpg,jpeg,png',
         ]);
 
@@ -62,6 +66,7 @@ class EmployeeController extends Controller
         $employee->date          = $request->date;
         $employee->emirates_id           = $request->emirates_id;
         $employee->salary        = $request->salary;
+        $employee->forceFill(Arr::only($validated, ['nationality', 'passport_number', 'employee_id_no']));
         $employee->save();
         $payrollDate = $request->date ? Carbon::parse($request->date) : Carbon::now();
 

@@ -4,9 +4,9 @@
     <meta charset="UTF-8" />
     <title>Extension Receipt - {{ $booking->booking_number }}</title>
     <style>
-        @page { margin: 20px; size: A5 landscape; }
+        @page { size: A5 landscape; margin: 5mm; }
         body { font-family: 'Helvetica', 'Arial', sans-serif; font-size: 11px; color: #003366; margin: 0; padding: 10px; border: 2px solid #003366; }
-        .voucher-header { width: 100%; border-bottom: 2px solid #003366; padding-bottom: 10px; margin-bottom: 20px; }
+        .voucher-header { width: 100%; border-bottom: 2px solid #003366; padding-bottom: 8px; margin-bottom: 10px; }
         .header-left { width: 30%; float: left; }
         .header-center { width: 40%; text-align: center; float: left; }
         .header-right { width: 25%; float: right; }

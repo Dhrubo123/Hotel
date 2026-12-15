@@ -4,13 +4,13 @@
     <meta charset="UTF-8" />
     <title>Receipt Voucher - {{ is_array($booking) ? $booking['booking_number'] : $booking->booking_number }}</title>
     <style>
-        @page { margin: 20px; size: A5 landscape; }
+        @page { size: A5 landscape; margin: 5mm; }
         body {
             font-family: 'Helvetica', 'Arial', sans-serif;
             font-size: 11px;
             color: #003366; 
             margin: 0;
-            padding: 10px;
+            padding: 7px;
             border: 2px solid #003366;
         }
         .ar {
@@ -61,6 +61,12 @@
 
         /* Footer / Signatures */
         .signature-box { width: 30%; float: left; text-align: center; border-top: 1px solid #003366; margin-top: 40px; margin-right: 3%; }
+        .voucher-header { width: 100%; margin-bottom: 8px; }
+        .receipt-payments { width: 100%; table-layout: fixed; border-collapse: collapse; font-size: 8px; margin-bottom: 5px; }
+        .receipt-payments td { word-wrap: break-word; }
+        .receipt-signature { border: 1px solid #003366; margin-bottom: 6px; text-align: center; }
+        .receipt-signature-name { padding: 12px 3px 5px; font-weight: bold; word-wrap: break-word; }
+        .receipt-signature-label { border-top: 1px dotted #003366; background: #f9f9f9; padding: 2px 0; font-size: 9px; text-transform: uppercase; }
     </style>
 </head>
 <body>
@@ -94,9 +100,12 @@
         $paidParts = explode('.', number_format($current_receipt_total, 2, '.', ''));
         $dhs = $paidParts[0];
         $fils = $paidParts[1];
+        $printedPayments = collect($payments)->take(5);
+        $earlierPayments = collect($payments)->slice(5);
+        $earlierPaymentTotal = $earlierPayments->sum('amount');
     @endphp
 
-    <div class="voucher-header" style="width: 100%; padding-bottom: 10px; margin-bottom: 20px;">
+    <div class="voucher-header">
     
     <div class="header-left" style="width: 30%; float: left;">
         <div style="display: table;">
@@ -135,13 +144,12 @@
         </div>
     </div>
 
-    <div class="header-center" style="width: 40%;height:15%; float: left; text-align: center;">
-        <div style="background: #003366; color: white; padding: 0px; font-size: 16px; font-weight: bold; margin-bottom: 20px;">
+    <div class="header-center" style="width: 40%; float: left; text-align: center;">
+        <div style="background: #003366; color: white; padding: 2px; font-size: 16px; font-weight: bold; margin-bottom: 6px;">
             RECEIPT VOUCHER 
         </div>
         <div style="font-size: 10px; color: #003366;">
             <span style="margin-right: 10px;">Booking No: <strong>{{ $b_val('booking_number') }}</strong></span><br>
-            <br><br>
             <div style="text-align: left; display: inline-block;">
                 <input type="checkbox" > Rentals &nbsp;
                 <input type="checkbox" checked> Booking &nbsp;
@@ -191,9 +199,9 @@
     <div style="clear: both"></div>
 </div>
 
-<div class="voucher-body" style="width: 100%; margin-top: 3px;">
-
-    <div class="main-left" style="width: 35%; float: left; border-right: 1px solid #003366; padding-right: 10px;">
+<table style="width: 100%; table-layout: fixed; border-collapse: collapse;">
+<tr>
+    <td style="width: 35%; vertical-align: top; border-right: 1px solid #003366; padding-right: 7px;">
         
         <table style="width: 100%; border-collapse: collapse; margin-bottom: 5px;">
             <tr>
@@ -215,14 +223,14 @@
         </div>
 
         <!-- LOOP THROUGH PAYMENTS ARRAY -->
-        <table style="width: 100%; border-collapse: collapse; font-size: 8px; margin-bottom: 10px;">
+        <table class="receipt-payments">
             <tr style="background: #eee; text-align: center;">
-                <th style="border: 1px solid #003366; width: 25%;">Cheque/<span class="ar-inline" dir="rtl">شيك</span></th>
-                <th style="border: 1px solid #003366; width: 25%;">Bank/<span class="ar-inline" dir="rtl">البنك</span></th>
-                <th style="border: 1px solid #003366; width: 25%;">Amount/<span class="ar-inline" dir="rtl">المبلغ</span></th>
-                <th style="border: 1px solid #003366; width: 25%;">Date/<span class="ar-inline" dir="rtl">التاريخ</span></th>
+                <th style="border: 1px solid #003366; width: 35%;">Cheque/<span class="ar-inline" dir="rtl">شيك</span></th>
+                <th style="border: 1px solid #003366; width: 21%;">Bank/<span class="ar-inline" dir="rtl">البنك</span></th>
+                <th style="border: 1px solid #003366; width: 24%;">Amount/<span class="ar-inline" dir="rtl">المبلغ</span></th>
+                <th style="border: 1px solid #003366; width: 20%;">Date/<span class="ar-inline" dir="rtl">التاريخ</span></th>
             </tr>
-            @forelse($payments as $pay)
+            @forelse($printedPayments as $pay)
                 @php
                     $p_amt = is_array($pay) ? $pay['amount'] : $pay->amount;
                     $p_date = is_array($pay) ? $pay['payment_date'] : $pay->payment_date;
@@ -231,10 +239,13 @@
                     $p_trx = is_array($pay) ? ($pay['transaction_id'] ?? null) : ($pay->transaction_id ?? null);
                     
                     // Prioritize showing cheque number, fallback to TRX ID if empty
-                    $ref_no = !empty($p_cheque) ? $p_cheque : $p_trx;
+                    $ref_no = (string) ($p_cheque ?: ($p_trx ?? 'N/A'));
+                    if (mb_strlen($ref_no) > 26) {
+                        $ref_no = mb_substr($ref_no, 0, 16) . '…' . mb_substr($ref_no, -8);
+                    }
                 @endphp
                 <tr style="text-align: center;">
-                    <td style="border: 1px solid #003366; padding: 2px;">{{ $ref_no ?? 'N/A' }}</td>
+                    <td style="border: 1px solid #003366; padding: 2px;">{{ $ref_no }}</td>
                     <td style="border: 1px solid #003366; padding: 2px;">{{ $p_method }}</td>
                     <td style="border: 1px solid #003366; padding: 2px;">{{ number_format($p_amt, 2) }}</td>
                     <td style="border: 1px solid #003366; padding: 2px;">{{ \Carbon\Carbon::parse($p_date)->format('d/m/y') }}</td>
@@ -242,6 +253,13 @@
             @empty
                 <tr><td colspan="4" style="border: 1px solid #003366; text-align: center; padding: 2px;">No payments found</td></tr>
             @endforelse
+            @if($earlierPayments->isNotEmpty())
+                <tr style="background: #eee; text-align: center;">
+                    <td colspan="2" style="border: 1px solid #003366; padding: 2px;">{{ $earlierPayments->count() }} earlier payments</td>
+                    <td style="border: 1px solid #003366; padding: 2px;">{{ number_format($earlierPaymentTotal, 2) }}</td>
+                    <td style="border: 1px solid #003366; padding: 2px;">&mdash;</td>
+                </tr>
+            @endif
         </table>
 
         <table style="width: 100%; font-size: 9px; line-height: 1.2;">
@@ -262,24 +280,24 @@
                 </tr>
             </table>
         </div>
-    </div>
+    </td>
 
-    <div class="main-right" style="width: 60%; float: right; padding-left: 10px;">
+    <td style="width: 65%; vertical-align: top; padding-left: 9px;">
         
-        <div style="font-size: 11px; margin-bottom: 20px;">
-            <div style="margin-bottom: 12px;">
+        <div style="font-size: 11px; margin-bottom: 8px;">
+            <div style="margin-bottom: 5px;">
                 <span style="font-weight: bold;">Received From / <span class="ar-inline" dir="rtl">تم الاستلام من</span></span>
                 <span style="border-bottom: 1px dotted #000; display: inline-block; width: 60%;">
                     {{ is_array($booking) ? 'Walk-In Guest' : (optional($booking->tenant)->tenant_name ?? 'Walk-In Guest') }}
                 </span>
             </div>
-            <div style="margin-bottom: 12px;">
+            <div style="margin-bottom: 5px;">
                 <span style="font-weight: bold;">EID/Passport / <span class="ar-inline" dir="rtl">رقم الهوية الإماراتية</span></span>
                 <span style="border-bottom: 1px dotted #000; display: inline-block; width: 55%;">
                     {{ is_array($booking) ? '.........................' : (optional($booking->tenant)->emirates_id ?? '.........................') }}
                 </span>
             </div>
-            <div style="margin-bottom: 8px;">
+            <div style="margin-bottom: 5px;">
                 <span style="font-weight: bold;">Notes / <span class="ar-inline" dir="rtl">ملاحظات</span></span>
                 <span style="border-bottom: 1px dotted #000; display: inline-block; width: 75%;">
                     Payment for unit booking #{{ $b_val('booking_number') }}
@@ -288,12 +306,12 @@
         </div>
 
         <div style="width: 100%;">
-            <div style="width: 45%; height:120px; float: left; border: 1px solid #003366;">
+            <div style="width: 45%; float: left; border: 1px solid #003366;">
                 <div style="background: #003366; color: white; padding: 3px; font-size: 10px; font-weight: bold; text-align: center;">
                     RENT DETAILS / <span class="ar-inline" dir="rtl">المبلغ المستحق</span>
                 </div>
                 <div style="padding: 5px; font-size: 9px;">
-                    <div style="margin-bottom: 10px; font-size: 9px;">
+                    <div style="margin-bottom: 5px; font-size: 9px;">
                         <span style="font-weight: bold;">Rent Type </span>
                         <span style="margin-left: 5px;">
                             <input type="checkbox" {{ $b_val('is_monthly') ? 'checked' : '' }}> Monthly
@@ -310,63 +328,50 @@
 
            <div style="width: 45%; float: right; font-family: sans-serif;">
     
-    <div style="margin-bottom: 20px;">
-        <div style="border: 1px solid #003366; height: 70px; position: relative; text-align: center; display: flex; flex-direction: column; justify-content: center;">
-            <div style="padding-top: 15px; font-weight: bold; color: #333; font-size: 14px;">
+    <div class="receipt-signature">
+            <div class="receipt-signature-name">
                 {{ $booking->tenant->tenant_name }}
             </div>
-            <div style="position: absolute; bottom: 0; left: 0; width: 100%; border-top: 1px dotted #003366; background-color: #f9f9f9; padding: 2px 0;">
-                <span style="font-size: 9px; text-transform: uppercase; color: #003366; letter-spacing: 1px;">
+            <div class="receipt-signature-label">
                     Customer Name / Signature
-                </span>
             </div>
-        </div>
     </div>
 
-    <div>
-        <div style="border: 1px solid #003366; height: 70px; position: relative; text-align: center; display: flex; flex-direction: column; justify-content: center;">
-            <div style="padding-top: 15px; font-weight: bold; color: #333; font-size: 14px;">
+    <div class="receipt-signature">
+            <div class="receipt-signature-name">
                 {{ $booking->createdBy->first_name ?? 'N/A' }}
             </div>
-            <div style="position: absolute; bottom: 0; left: 0; width: 100%; border-top: 1px dotted #003366; background-color: #f9f9f9; padding: 2px 0;">
-                <span style="font-size: 9px; text-transform: uppercase; color: #003366; letter-spacing: 1px;">
+            <div class="receipt-signature-label">
                     Receiver Name / Signature
-                </span>
             </div>
-        </div>
     </div>
 
 </div>
 <div style="clear: both;"></div>
         </div>
-    </div>
+<div class="voucher-body" style="width: 100%; margin-top: 6px; border-top: 1px solid #ccc; padding-top: 5px;">
 
-    <div style="clear: both;"></div>
-</div>
-
-<div class="voucher-body" style="width: 100%; margin-top: 15px; border-top: 1px solid #ccc; padding-top: 10px;">
-
-    <div class="main-left" style="width: 65%; float: left; padding-right: 10px;">
+    <div class="main-left" style="width: 100%;">
         <div style="font-size: 10px; font-weight: bold; color: #003366; margin-bottom: 5px;">
             Transaction Summary / <span class="ar-inline" dir="rtl">إجمالي المبلغ المدفوع حتى تاريخه</span>
         </div>
         <table style="width: 100%; border-collapse: collapse; font-size: 9px;">
             <tr style="background: #eee;">
-                <td style="width:70%;border: 1px solid #ccc; padding: 4px; width: 30%; font-weight: bold;">Total Booking Cost / <span class="ar-inline" dir="rtl">إجمالي قيمة الحجز</span></td>
-                <td style="border: 1px solid #ccc; padding: 4px; width: 70%;">{{ number_format($b_val('booking_fare'), 2) }}</td>
+                <td style="width: 70%; border: 1px solid #ccc; padding: 3px; font-weight: bold;">Total Booking Cost / <span class="ar-inline" dir="rtl">إجمالي قيمة الحجز</span></td>
+                <td style="border: 1px solid #ccc; padding: 3px; width: 30%;">{{ number_format($b_val('booking_fare'), 2) }}</td>
             </tr>
             <tr>
-                <td style="width:70%;border: 1px solid #ccc; padding: 4px; font-weight: bold;">Total Paid to Date / <span class="ar-inline" dir="rtl">إجمالي المبلغ المدفوع حتى تاريخه</span></td>
-                <td style="border: 1px solid #ccc; padding: 4px;">{{ number_format($b_val('paid_amount'), 2) }}</td>
+                <td style="width:70%;border: 1px solid #ccc; padding: 3px; font-weight: bold;">Total Paid to Date / <span class="ar-inline" dir="rtl">إجمالي المبلغ المدفوع حتى تاريخه</span></td>
+                <td style="border: 1px solid #ccc; padding: 3px;">{{ number_format($b_val('paid_amount'), 2) }}</td>
             </tr>
             <tr style="background: #fdf2f2;">
-                <td style="width:70%;border: 1px solid #ccc; padding: 4px; font-weight: bold; color: red;">Remaining Balance / <span class="ar-inline" dir="rtl">الرصيد المتبقي</span></td>
-                <td style="border: 1px solid #ccc; padding: 4px; font-weight: bold; color: red;">{{ number_format($due, 2) }}</td>
+                <td style="width:70%;border: 1px solid #ccc; padding: 3px; font-weight: bold; color: red;">Remaining Balance / <span class="ar-inline" dir="rtl">الرصيد المتبقي</span></td>
+                <td style="border: 1px solid #ccc; padding: 3px; font-weight: bold; color: red;">{{ number_format($due, 2) }}</td>
             </tr>
         </table>
     </div>
 
-    <div class="main-right" style="width: 30%; float: right">
+    <div class="main-right" style="width: 100%; margin-top: 5px;">
         <div style="font-size: 10px; font-weight: bold; color: #003366; margin-bottom: 0px;">
             Terms:
         </div>
@@ -379,5 +384,9 @@
 
     <div style="clear: both;"></div>
 </div>
+    </td>
+</tr>
+</table>
+
 </body>
 </html>

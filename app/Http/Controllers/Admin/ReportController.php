@@ -354,11 +354,11 @@ class ReportController extends Controller
         $salaryQuery = DB::table('employee_payments');
 
         if ($fromDate) {
-            $salaryQuery->whereDate('created_at', '>=', $fromDate);
+            $salaryQuery->whereDate(DB::raw('COALESCE(date, created_at)'), '>=', $fromDate);
         }
 
         if ($toDate) {
-            $salaryQuery->whereDate('created_at', '<=', $toDate);
+            $salaryQuery->whereDate(DB::raw('COALESCE(date, created_at)'), '<=', $toDate);
         }
 
         $salaryExpense = $salaryQuery->sum('paid_amount');
