@@ -11,6 +11,8 @@
         <tr>
             <th>SL</th>
             <th>Name</th>
+            <th>Building</th>
+            <th>Flat/Unit</th>
             <th>Bank/Cheque No</th>
             <th>Amount</th>
             <th>Image</th>
@@ -25,7 +27,16 @@
         <tr>
             {{-- SL --}}
             <td>{{ $cheques->firstItem() + $loop->index }}</td>
-            <td>{{ $cheque->tenant ? $cheque->tenant->tenant_name .'(Tenant)' : ($cheque->owner ? $cheque->owner_name.'(Owner)' : 'Admin') }}</td>
+            <td>{{ $cheque->tenant ? $cheque->tenant->tenant_name .'(Tenant)' : ($cheque->owner ? $cheque->owner->owner_name.'(Owner)' : 'Admin') }}</td>
+            @php
+                $chequeRoom = match ($cheque->type) {
+                    'tenant' => $cheque->booking?->room,
+                    'landlord' => $cheque->unitBooking?->room,
+                    default => null,
+                };
+            @endphp
+            <td>{{ $chequeRoom?->building?->name ?? '—' }}</td>
+            <td>{{ ($chequeRoom?->flat_name ?: $chequeRoom?->room_number) ?? '—' }}</td>
 
             {{-- Cheque No --}}
             <td>{{ $cheque->bank_id ?? 'N/A' }} <br>{{ $cheque->cheque_number }}</td>
@@ -89,8 +100,9 @@
 
                     {{-- Edit --}}
                      @if ($cheque->status != 'cleared')
-                    <button class="btn btn-sm Edit btn-outline--primary cuModalBtn"
-                        data-resource="{{ $cheque }}"
+                    <button class="btn btn-sm Edit btn-outline--primary chequeFormBtn"
+                        data-action="{{ route('admin.cheque.save', $cheque->id) }}"
+                        data-resource="{{ json_encode($cheque->only(['id', 'type', 'tenant_id', 'landlord_id', 'booking_id', 'amount', 'cheque_number', 'bank_id', 'given_date', 'status'])) }}"
                         data-modal_title="Edit Cheque">
                         <i class="la la-pencil"></i> Edit
                     </button>
@@ -128,7 +140,7 @@
         </tr>
         @empty
         <tr>
-            <td colspan="8" class="text-center text-muted">
+            <td colspan="10" class="text-center text-muted">
                 No cheques found
             </td>
         </tr>
@@ -219,9 +231,22 @@
                                             @endforeach
                                         </select>
                                     </div>
+                                    <div class="col-md-12 form-group">
+                                        <label for="cheque-building">Building Name</label>
+                                        <select id="cheque-building" name="cheque_building_id" class="form-control" disabled>
+                                            <option value="">Select Building</option>
+                                        </select>
+                                    </div>
+                                    <div class="col-md-12 form-group">
+                                        <label for="cheque-unit">Flat/Unit Name</label>
+                                        <select id="cheque-unit" name="cheque_room_id" class="form-control" disabled>
+                                            <option value="">Select Flat/Unit</option>
+                                        </select>
+                                        <small id="cheque-booking-feedback" class="text-muted" role="status"></small>
+                                    </div>
                                     <div class="col-md-12 form-group bookingDiv d-none">
                                         <label>Booking</label>
-                                        <select name="booking_id" class="form-control bookingSelect">
+                                        <select name="booking_id" class="form-control bookingSelect" disabled>
                                             <option value="">Select Booking</option>
                                         </select>
                                     </div>
@@ -357,7 +382,7 @@
 
 {{-- ADD BUTTON --}}
 @push('breadcrumb-plugins')
-<button class="btn btn-sm btn-outline--primary cuModalBtn" data-modal_title="Add Cheque">
+<button class="btn btn-sm btn-outline--primary chequeFormBtn" data-modal_title="Add Cheque">
     <i class="las la-plus"></i> Add Cheque
 </button>
 @endpush
@@ -392,84 +417,143 @@
                 modal.modal('show');
             });
         })(jQuery);
-    $(document).on('change', '.tenantSelect', function () {
-        let tenantId = $(this).val();
+    (function ($) {
+        'use strict';
 
-        if (!tenantId) return;
+        const modal = $('#cuModal');
+        const form = modal.find('form')[0];
+        const addAction = form.action;
+        const type = modal.find('.typeSelect');
+        const tenant = modal.find('.tenantSelect');
+        const owner = modal.find('.ownerSelect');
+        const building = modal.find('#cheque-building');
+        const unit = modal.find('#cheque-unit');
+        const booking = modal.find('.bookingSelect');
+        const contract = modal.find('.ownerbookingSelect');
+        const feedback = modal.find('#cheque-booking-feedback');
+        const save = modal.find('button[type=submit]');
+        const urls = {
+            tenant: @json(route('admin.cheque.tenant.bookings', '__id__')),
+            owner: @json(route('admin.cheque.owner.bookings', '__id__')),
+            bookingDue: @json(route('admin.cheque.booking.due', '__id__')),
+            contractDue: @json(route('admin.cheque.owner.booking.due', '__id__')),
+        };
+        const flows = {
+            tenant: { person: tenant, reference: booking, number: 'booking_number', label: 'Booking', url: urls.tenant, due: urls.bookingDue },
+            landlord: { person: owner, reference: contract, number: 'contract_number', label: 'Contract', url: urls.owner, due: urls.contractDue },
+        };
+        let propertyOptions = [];
+        let bookingsRequest;
+        let dueRequest;
+        let resource = null;
 
-        $.ajax({
-            url: '/admin/cheque/tenant-bookings/' + tenantId,
-            type: 'GET',
-            success: function (res) {
+        function endpoint(url, id) {
+            return url.replace('__id__', encodeURIComponent(id));
+        }
 
-                let options = '<option value="">Select Booking</option>';
+        function options(select, placeholder, values, preferred = '', autoSelect = false) {
+            select.empty().append(new Option(placeholder, ''));
+            values.forEach((label, id) => select.append(new Option(label, id)));
+            const selected = String(preferred || '');
+            select.val(values.has(selected) ? selected : (autoSelect && values.size === 1 ? values.keys().next().value : ''));
+        }
 
-                res.bookings.forEach(b => {
-                    options += `<option value="${b.id}">
-                        ${b.booking_number}
-                    </option>`;
+        function clearDue() {
+            dueRequest?.abort();
+            modal.find('.dueDiv').addClass('d-none');
+            modal.find('.dueAmount').val('');
+        }
+
+        function showDue(url, id) {
+            clearDue();
+            if (!id) return;
+
+            dueRequest = $.getJSON(endpoint(url, id)).done(result => {
+                modal.find('.dueAmount').val(result.due);
+                modal.find('.dueDiv').removeClass('d-none');
+            });
+        }
+
+        function updateReference() {
+            const flow = flows[type.val()];
+            save.prop('disabled', !flow.reference.val());
+            showDue(flow.due, flow.reference.val());
+        }
+
+        function populateReferences(preferred = '') {
+            const flow = flows[type.val()];
+            const matches = propertyOptions.filter(item => String(item.building_id) === building.val() && String(item.room_id) === unit.val());
+            options(flow.reference, 'Select ' + flow.label, new Map(matches.map(item => [String(item.id), item[flow.number]])), preferred, true);
+            flow.reference.prop('disabled', matches.length === 0);
+            updateReference();
+        }
+
+        function populateUnits(preferred = null) {
+            const matches = propertyOptions.filter(item => String(item.building_id) === building.val());
+            options(unit, 'Select Flat/Unit', new Map(matches.map(item => [String(item.room_id), item.room_name])), preferred?.room_id, true);
+            unit.prop('disabled', matches.length === 0);
+            populateReferences(preferred?.id);
+        }
+
+        function loadProperties(preferred = '') {
+            const flow = flows[type.val()];
+            bookingsRequest?.abort();
+            propertyOptions = [];
+            feedback.text('');
+            options(building, 'Select Building', new Map());
+            building.prop('disabled', true);
+            populateUnits();
+            if (!flow.person.val()) return;
+
+            feedback.text('Loading ' + flow.label.toLowerCase() + 's…');
+            const query = preferred ? { cheque_id: resource.id } : {};
+            bookingsRequest = $.getJSON(endpoint(flow.url, flow.person.val()), query).done(result => {
+                propertyOptions = result.bookings;
+                const selected = propertyOptions.find(item => String(item.id) === String(preferred || ''));
+                const buildings = new Map(propertyOptions.map(item => [String(item.building_id), item.building_name]));
+                options(building, 'Select Building', buildings, selected?.building_id, true);
+                building.prop('disabled', buildings.size === 0);
+                populateUnits(selected);
+                feedback.text(buildings.size ? '' : 'No unpaid ' + flow.label.toLowerCase() + 's with a building and flat were found.');
+            }).fail((_, state) => {
+                if (state !== 'abort') feedback.text('Could not load ' + flow.label.toLowerCase() + 's. Try selecting again.');
+            });
+        }
+
+        function updateType(preferred = '') {
+            const isTenant = type.val() === 'tenant';
+            modal.find('.tenantDiv, .bookingDiv').toggleClass('d-none', !isTenant);
+            modal.find('.ownerDiv').toggleClass('d-none', isTenant);
+            modal.find('.ownerbookingDiv').toggleClass('d-none', isTenant);
+            tenant.prop({ disabled: !isTenant, required: isTenant });
+            owner.prop({ disabled: isTenant, required: !isTenant });
+            building.add(unit).prop({ disabled: true, required: true });
+            booking.prop({ disabled: true, required: isTenant });
+            contract.prop({ disabled: true, required: !isTenant });
+            loadProperties(preferred);
+        }
+
+        $(document).on('click', '.chequeFormBtn', function () {
+            resource = $(this).data('resource') || null;
+            form.reset();
+            form.action = $(this).data('action') || addAction;
+            modal.find('.modal-title').text($(this).data('modal_title'));
+            if (resource) {
+                ['type', 'tenant_id', 'amount', 'cheque_number', 'bank_id', 'given_date', 'status'].forEach(name => {
+                    $(form.elements[name]).val(resource[name] ?? '');
                 });
-
-                $('.bookingSelect').html(options);
-                $('.bookingDiv').removeClass('d-none');
-                $('.ownerbookingDiv').addClass('d-none');
-                $('.ownerDiv').addClass('d-none');
+                owner.val(resource.landlord_id ?? '');
             }
+            updateType(resource?.booking_id);
+            modal.modal('show');
         });
-    });
-    $(document).on('change', '.ownerSelect', function () {
-        let ownerId = $(this).val();
 
-        if (!ownerId) return;
-
-        $.ajax({
-            url: '/admin/cheque/owner-bookings/' + ownerId,
-            type: 'GET',
-            success: function (res) {
-
-                let options = '<option value="">Select Contract</option>';
-
-                res.bookings.forEach(b => {
-                    options += `<option value="${b.id}">
-                        ${b.contract_number}
-                    </option>`;
-                });
-
-                $('.ownerbookingSelect').html(options);
-                $('.ownerbookingDiv').removeClass('d-none');
-            }
-        });
-    });
-    $(document).on('change', '.bookingSelect', function () {
-        let bookingId = $(this).val();
-
-        if (!bookingId) return;
-
-        $.ajax({
-            url: '/admin/cheque/booking-due/' + bookingId,
-            type: 'GET',
-            success: function (res) {
-
-                $('.dueAmount').val(res.due);
-                $('.dueDiv').removeClass('d-none');
-            }
-        });
-    });
-    $(document).on('change', '.ownerbookingSelect', function () {
-        let bookingId = $(this).val();
-
-        if (!bookingId) return;
-
-        $.ajax({
-            url: '/admin/cheque/owner-booking-due/' + bookingId,
-            type: 'GET',
-            success: function (res) {
-
-                $('.dueAmount').val(res.due);
-                $('.dueDiv').removeClass('d-none');
-            }
-        });
-    });
+        type.on('change', () => updateType());
+        tenant.add(owner).on('change', () => loadProperties());
+        building.on('change', () => populateUnits());
+        unit.on('change', () => populateReferences());
+        booking.add(contract).on('change', updateReference);
+    })(jQuery);
     $(document).on('change', '.transactionType', function () {
     let type = $(this).val();
 
@@ -494,35 +578,6 @@ function zoomImage(imageUrl) {
         modal.find('#zoomedImage').attr('src', imageUrl);
         modal.modal('show');
     }
-$(document).ready(function () {
-
-
-    function toggleUserType() {
-        let type = $('.typeSelect').val();
-
-        if (type == 'tenant') {
-            $('.tenantDiv').removeClass('d-none');
-            $('.ownerDiv').addClass('d-none');
-             $('.ownerbookingDiv').addClass('d-none');
-
-            $('.tenantSelect').attr('required', true);
-            $('.ownerSelect').attr('required', false).val('');
-        } else {
-            $('.ownerDiv').removeClass('d-none');
-            $('.tenantDiv').addClass('d-none');
-            $('.bookingDiv').addClass('d-none');
-            $('.ownerSelect').attr('required', true);
-            $('.tenantSelect').attr('required', false).val('');
-        }
-    }
-
-    toggleUserType();
-
-    $(document).on('change', '.typeSelect', function () {
-        toggleUserType();
-    });
-
-});
 </script>
 <script>
 (function ($) {

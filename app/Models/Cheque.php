@@ -29,6 +29,16 @@ class Cheque extends Model
     {
         return $this->belongsTo(Tenant::class, 'tenant_id');
     }
+
+    public function booking()
+    {
+        return $this->belongsTo(Booking::class, 'booking_id');
+    }
+
+    public function unitBooking()
+    {
+        return $this->belongsTo(UnitBooking::class, 'booking_id');
+    }
     public function owner()
     {
         return $this->belongsTo(Owner::class, 'landlord_id');

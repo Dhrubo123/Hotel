@@ -14,9 +14,12 @@ use App\Models\PaymentLog;
 use App\Models\RentPayment;
 use App\Models\Tenant;
 use App\Models\UnitBooking;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\Request;
+use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Validation\ValidationException;
 
 class ChequeController extends Controller
 {
@@ -31,7 +34,7 @@ class ChequeController extends Controller
         $owners = Owner::with(['rooms:id,owner_id,building_id', 'rooms.building:id,name'])
             ->latest()
             ->get();
-        $cheques = Cheque::with('bank')
+        $cheques = Cheque::with(['bank', 'tenant', 'owner', 'booking.room.building', 'unitBooking.room.building'])
             ->latest()
             ->paginate(20);
         // dd($cheques);
@@ -63,6 +66,28 @@ class ChequeController extends Controller
         //dd($request);
         $cheque = $id ? Cheque::findOrFail($id) : new Cheque();
 
+        $request->validate(['type' => 'required|in:tenant,landlord']);
+        $isTenant = $request->type === 'tenant';
+        $personField = $isTenant ? 'tenant_id' : 'owner_id';
+        $referenceField = $isTenant ? 'booking_id' : 'contract_id';
+        $selection = $request->validate([
+            $personField => $isTenant ? 'required|integer|exists:tenants,id' : 'required|integer|exists:owners,id',
+            'cheque_building_id' => 'required|integer',
+            'cheque_room_id' => 'required|integer',
+            $referenceField => 'required|integer',
+        ]);
+        $booking = ($isTenant ? Booking::query() : UnitBooking::query())
+            ->whereKey($selection[$referenceField])
+            ->where($personField, $selection[$personField])
+            ->where('room_id', $selection['cheque_room_id'])
+            ->whereHas('room.building', fn ($building) => $building->whereKey($selection['cheque_building_id']))
+            ->first();
+        if (!$booking) {
+            $message = $isTenant ? 'Select a booking for the chosen tenant, building and flat/unit.'
+                : 'Select a contract for the chosen landlord, building and flat/unit.';
+            throw ValidationException::withMessages([$referenceField => $message]);
+        }
+
         // 2. Handle the file upload if a file is present in the request
         if ($request->hasFile('image')) {
             // Ensure you have a 'cheque' path and size defined in your file path helper
@@ -75,15 +100,15 @@ class ChequeController extends Controller
         }
 
         // 3. Update or set the attributes
-        $cheque->booking_id       = $request->booking_id ?? $request->contract_id ?? null;
+        $cheque->booking_id       = $booking->id;
         $cheque->cheque_number    = $request->cheque_number ?? null;
         $cheque->amount           = $request->amount;
         $cheque->bank_id          = $request->bank_id ?? null;
         $cheque->given_date       = $request->given_date;
         $cheque->date             = $request->given_date;
         $cheque->type             = $request->type; // tenant / landlord
-        $cheque->tenant_id        = $request->tenant_id ?? null;
-        $cheque->landlord_id      = $request->owner_id ?? null;
+        $cheque->tenant_id        = $isTenant ? $selection[$personField] : null;
+        $cheque->landlord_id      = $isTenant ? null : $selection[$personField];
         $cheque->status           = $request->status ?? 'pending';
         $cheque->transaction_type = 'cheque';
 
@@ -193,7 +218,7 @@ class ChequeController extends Controller
         if ($request->type == 'tenant') {
 
             $payment_log = PaymentLog::create([
-                'booking_id'       => $request->booking_id ? $request->booking_id : $request->contract_id,
+                'booking_id'       => $booking->id,
                 'amount'          => $request->amount,
                 'type'            => 'TENANT_PAYMENT',
                 'payment_method'  => "Bank",
@@ -205,7 +230,7 @@ class ChequeController extends Controller
 
 
             $rent_payment = RentPayment::create([
-                'booking_id'       => $request->booking_id ? $request->booking_id : $request->contract_id,
+                'booking_id'       => $booking->id,
                 'payment_month'   => now()->format('Y-m'),
                 'amount'          => $request->amount,
                 'payment_date'    => $request->given_date,
@@ -218,7 +243,7 @@ class ChequeController extends Controller
         } else {
 
             PaymentLog::create([
-                'booking_id'       => $request->booking_id ? $request->booking_id : $request->contract_id,
+                'booking_id'       => $booking->id,
                 'amount'          => $request->amount,
                 'type'            => 'LANDLORD_PAYMENT',
                 'payment_method'    => "Bank",
@@ -229,8 +254,8 @@ class ChequeController extends Controller
             ]);
 
             Payment::create([
-                'booking_id'       => $request->booking_id ? $request->booking_id : $request->contract_id,
-                'room_id'         => $request->room_id ?? null,
+                'booking_id'       => $booking->id,
+                'room_id'          => $booking->room_id,
                 'owner_id'        => $request->owner_id,
                 'received_date'   => $request->given_date,
                 'month'           => now()->format('F'),
@@ -376,16 +401,36 @@ class ChequeController extends Controller
         }
         return back()->with('success', 'Status updated');
     }
-    public function getTenantBookings($tenantId)
+    public function getTenantBookings(Request $request, $tenantId)
     {
-        $bookings = Booking::where('tenant_id', $tenantId)
-            ->where('payment_status', 'unpaid')
-            ->select('id', 'booking_number')
-            ->get();
+        $currentBooking = Cheque::whereKey($request->integer('cheque_id'))
+            ->where('type', 'tenant')->where('tenant_id', $tenantId)->value('booking_id');
+        $bookings = $this->propertyOptions(Booking::where('tenant_id', $tenantId), $currentBooking, 'booking_number');
 
-        return response()->json([
-            'bookings' => $bookings
-        ]);
+        return response()->json(['bookings' => $bookings]);
+    }
+
+    private function propertyOptions(Builder $query, ?string $currentBooking, string $numberColumn): Collection
+    {
+        return $query
+            ->whereHas('room.building')
+            ->where(function ($query) use ($currentBooking) {
+                $query->where('payment_status', 'unpaid');
+                if ($currentBooking) {
+                    $query->orWhere('id', $currentBooking);
+                }
+            })
+            ->with('room.building')
+            ->get(['id', $numberColumn, 'room_id'])
+            ->map(fn ($booking) => [
+                'id' => $booking->id,
+                $numberColumn => $booking->{$numberColumn},
+                'room_id' => $booking->room_id,
+                'room_name' => $booking->room->flat_name ?: $booking->room->room_number,
+                'building_id' => $booking->room->building->id,
+                'building_name' => $booking->room->building->name,
+            ]);
+
     }
     public function getBookingDue($id)
     {
@@ -405,12 +450,11 @@ class ChequeController extends Controller
             'due' => $due
         ]);
     }
-    public function getOwnerBookings($ownerId)
+    public function getOwnerBookings(Request $request, $ownerId)
     {
-        $bookings = UnitBooking::where('owner_id', $ownerId)
-            ->where('payment_status', 'unpaid')
-            ->select('id', 'contract_number')
-            ->get();
+        $currentContract = Cheque::whereKey($request->integer('cheque_id'))
+            ->where('type', 'landlord')->where('landlord_id', $ownerId)->value('booking_id');
+        $bookings = $this->propertyOptions(UnitBooking::where('owner_id', $ownerId), $currentContract, 'contract_number');
 
         return response()->json([
             'bookings' => $bookings
